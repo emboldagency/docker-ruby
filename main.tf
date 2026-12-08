@@ -609,8 +609,7 @@ module "ssh_setup" {
   hosts = [
     "github.com",
     "embold.net",
-    "coder.ssh.embold.net:2022",
-    "8.42.149.40:2022",
+    "10.50.1.253:22",
     "maintenance.ssh.embold.net:3022",
     "8.42.149.40:3022",
     "staging.ssh.embold.net:22",

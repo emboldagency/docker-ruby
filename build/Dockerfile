@@ -1,5 +1,5 @@
 ARG UBUNTU_VERSION=24.04
-ARG RUBY_VERSION=3.4.6
+ARG RUBY_VERSION=4.0.10
 # BASE_IMAGE ARG allows overriding to local tags during development
 ARG BASE_IMAGE=ghcr.io/emboldagency/docker-base:ubuntu${UBUNTU_VERSION}
 

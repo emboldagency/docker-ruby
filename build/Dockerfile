@@ -96,7 +96,9 @@ ENV LANG=en_US.utf8 \
     DEBIAN_FRONTEND=noninteractive \
     BUNDLE_APP_CONFIG=/home/embold/.gem/ruby/${RUBY_VERSION} \
     GEM_HOME=/home/embold/.gem/ruby/${RUBY_VERSION} \
-    GEM_PATH=/home/embold/.gem/ruby/${RUBY_VERSION}:/coder/gems/ruby/${RUBY_VERSION} \
+    # The trailing colon adds Ruby's own gem folder, where Ruby 4.0 keeps gems like ostruct
+    # (needed by pulsar) and irb.
+    GEM_PATH=/home/embold/.gem/ruby/${RUBY_VERSION}:/coder/gems/ruby/${RUBY_VERSION}: \
     # Prepend user gems, then system gems (from /coder/gems)
     PATH=/home/embold/.gem/ruby/${RUBY_VERSION}/bin:/coder/gems/ruby/${RUBY_VERSION}/bin:/usr/local/bin:$PATH \
     PULSAR_CONF_REPO="git@github.com:emboldagency/pulsar.git"
@@ -145,5 +147,8 @@ COPY --from=ruby_builder /usr/local /usr/local
 COPY --chown=embold:embold --from=ruby_gems /coder/gems/ /coder/gems/
 
 USER embold
+
+# Fail the build if Pulsar can't start in the workspace's own environment
+RUN pulsar --version
 
 CMD ["/bin/zsh"]

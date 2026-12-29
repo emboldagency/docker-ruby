@@ -393,6 +393,8 @@ resource "docker_container" "postgres" {
     "POSTGRES_DB=${local.db_name}",
     "POSTGRES_USER=embold",
     "POSTGRES_PASSWORD=embold",
+    # postgres:18+ moved its default PGDATA and exits if it finds this mount unused.
+    "PGDATA=/var/lib/postgresql/data",
   ]
   volumes {
     container_path = "/var/lib/postgresql/data"

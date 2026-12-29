@@ -250,7 +250,7 @@ resource "coder_agent" "main" {
   metadata {
     display_name = "Database Disk Usage"
     key          = "postgres_disk_usage"
-    script       = "du -sb --apparent-size /mnt/postgres-data 2>/dev/null | awk '{printf \"%.2fG\", $1/1024/1024/1024}'"
+    script       = "sudo -n du -sb --apparent-size /mnt/postgres-data 2>/dev/null | awk '{printf \"%.2fG\", $1/1024/1024/1024}'"
     interval     = 300
     timeout      = 30
     order        = 5

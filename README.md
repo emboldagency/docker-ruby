@@ -56,7 +56,7 @@ Set the base image version and Ruby version
 
 ```bash
 export UBUNTU_VERSION=24.04
-export RUBY_VERSION=3.4.6
+export RUBY_VERSION=4.0.10
 ```
 
 Set the template version used by our CI and release tags.

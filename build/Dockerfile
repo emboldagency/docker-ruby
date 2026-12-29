@@ -1,5 +1,5 @@
 ARG UBUNTU_VERSION=24.04
-ARG RUBY_VERSION=3.4.6
+ARG RUBY_VERSION=4.0.10
 # BASE_IMAGE ARG allows overriding to local tags during development
 ARG BASE_IMAGE=ghcr.io/emboldagency/docker-base:ubuntu${UBUNTU_VERSION}
 
@@ -74,8 +74,11 @@ RUN mkdir -p $GEM_HOME \
     && if [ "${RUBY_VERSION%.*}" = "2.7" ]; then \
     gem install bundler:2.4.22 public_suffix:5.1.1 dotenv:2.8.1 rake pulsar; \
     else \
-    gem install bundler rails rake specific_install; \
-    gem specific_install https://github.com/emboldagency/pulsar-embold.git; \
+    # Bundler from the RubyGems series this Ruby ships (3.5.x -> 2.5.x); a newer Bundler on an older
+    # RubyGems redefines Gem::URI and prints a page of "already initialized constant" warnings.
+    gem install bundler -v "~> $(gem -v | awk -F. '{ print ($1 >= 4 ? $1 : 2) "." $2 ".0" }')" \
+    && gem install rails rake specific_install \
+    && gem specific_install https://github.com/emboldagency/pulsar-embold.git; \
     fi \
     && rm -rf "$GEM_HOME/cache"/*
 
@@ -93,7 +96,9 @@ ENV LANG=en_US.utf8 \
     DEBIAN_FRONTEND=noninteractive \
     BUNDLE_APP_CONFIG=/home/embold/.gem/ruby/${RUBY_VERSION} \
     GEM_HOME=/home/embold/.gem/ruby/${RUBY_VERSION} \
-    GEM_PATH=/home/embold/.gem/ruby/${RUBY_VERSION}:/coder/gems/ruby/${RUBY_VERSION} \
+    # The trailing colon adds Ruby's own gem folder, where Ruby 4.0 keeps gems like ostruct
+    # (needed by pulsar) and irb.
+    GEM_PATH=/home/embold/.gem/ruby/${RUBY_VERSION}:/coder/gems/ruby/${RUBY_VERSION}: \
     # Prepend user gems, then system gems (from /coder/gems)
     PATH=/home/embold/.gem/ruby/${RUBY_VERSION}/bin:/coder/gems/ruby/${RUBY_VERSION}/bin:/usr/local/bin:$PATH \
     PULSAR_CONF_REPO="git@github.com:emboldagency/pulsar.git"
@@ -142,5 +147,8 @@ COPY --from=ruby_builder /usr/local /usr/local
 COPY --chown=embold:embold --from=ruby_gems /coder/gems/ /coder/gems/
 
 USER embold
+
+# Fail the build if Pulsar can't start in the workspace's own environment
+RUN pulsar --version
 
 CMD ["/bin/zsh"]
